@@ -5,8 +5,9 @@ import { Card, LoadingState, Badge, Button, Input, Select } from '../../componen
 import {
   Users, UserPlus, Search, Download, Upload, FileText,
   CheckCircle2, AlertCircle, Lock, GraduationCap, X, Sparkles,
-  Trash2, UserX
+  Trash2, UserX, KeyRound
 } from 'lucide-react'
+import { ResetStudentPasswordModal } from '../../components/admin/ResetStudentPasswordModal'
 import { userService } from '../../services/analyticsService'
 import { enrollmentService } from '../../services/progressService'
 import { classService } from '../../services/classService'
@@ -36,6 +37,7 @@ export default function AdminStudentsPage() {
   const [studentDetailsModal, setStudentDetailsModal] = useState<{ open: boolean; student: any | null }>({ open: false, student: null })
   const [deleteConfirmModal, setDeleteConfirmModal] = useState<{ open: boolean; student: any | null }>({ open: false, student: null })
   const [deletingStudent, setDeletingStudent] = useState(false)
+  const [resetPasswordStudent, setResetPasswordStudent] = useState<any | null>(null)
   const [bulkModalOpen, setBulkModalOpen] = useState(false)
   const [singleModalOpen, setSingleModalOpen] = useState(false)
   
@@ -649,6 +651,19 @@ export default function AdminStudentsPage() {
                           <Button
                             size="sm"
                             variant="outline"
+                            onClick={() => setResetPasswordStudent(s)}
+                            className="text-xs font-semibold text-amber-700 hover:bg-amber-50 border-amber-200 hover:border-amber-300 flex items-center gap-1.5 cursor-pointer"
+                            title="Reset this student's password"
+                          >
+                            <KeyRound size={13} />
+                            <span>Reset Password</span>
+                          </Button>
+                        )}
+
+                        {user?.role === 'admin' && (
+                          <Button
+                            size="sm"
+                            variant="outline"
                             onClick={() => setDeleteConfirmModal({ open: true, student: s })}
                             className="text-xs font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 border-rose-200 hover:border-rose-300 flex items-center gap-1.5 cursor-pointer"
                             title="Permanently remove student account"
@@ -1202,6 +1217,10 @@ export default function AdminStudentsPage() {
             </div>
           </div>
         </div>
+      )}
+
+      {resetPasswordStudent && user?.role === 'admin' && (
+        <ResetStudentPasswordModal student={resetPasswordStudent} onClose={() => setResetPasswordStudent(null)} />
       )}
     </AppLayout>
   )
